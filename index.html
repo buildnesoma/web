@@ -814,7 +814,25 @@ Keep its panel geometry but let the complete opening fit under the fixed nav. */
  @keyframes nesoma-hero-shimmer{from{background-position:center,center,98% 51%}to{background-position:center,center,103% 57%}}
 }
 @media(max-width:760px){#opening{padding-top:0!important}#opening .op-second{padding-top:84px}}
-</style></head>
+</style><style data-nesoma-ca>
+#nav .ca-wrap{position:relative;display:inline-flex;align-items:center}
+#nav .ca-toggle{min-width:58px;padding-inline:18px;cursor:pointer}
+#nav .ca-popover{position:absolute;top:calc(100% + 10px);right:0;width:258px;max-width:calc(100vw - 28px);padding:15px;display:grid;gap:9px;background:rgba(23,24,27,.94);backdrop-filter:blur(22px);border:1px solid rgba(192,197,205,.24);border-radius:18px;box-shadow:0 18px 40px #0009;color:#f2f3f5;z-index:80;text-align:left}
+#nav .ca-popover[hidden],#nav .ca-copy[hidden]{display:none}
+#nav .ca-caption{color:#a8aeb8;font-size:12px}
+#nav .ca-value{font-size:13px;word-break:break-all;user-select:all;line-height:1.45}
+#nav .ca-copy{height:34px;border:1px solid #484b52;background:#d8dbe0;color:#111215;border-radius:10px;cursor:pointer}
+#nav .ca-feedback:empty{display:none}
+#nav .ca-feedback{font-size:11px;color:#aab0b9}
+@media(max-width:900px){
+ #nav .nav__right{gap:6px}
+ #nav .nav__call{display:inline-grid;width:37px;height:37px}
+ #nav .nav__ride{display:none}
+ #nav .ca-toggle{height:37px;min-height:37px;min-width:44px;padding-inline:12px}
+ #nav .x-glyph{font-size:19px}
+}
+</style>
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header id="nav" data-8b-section="navigation">
@@ -832,7 +850,15 @@ Keep its panel geometry but let the complete opening fit under the fixed nav. */
     <div class="nav__right">
       <a class="m-btn-2 nav__ride" href="#contact"><span class="m-btn-2__label">Explorer</span></a>
       <a class="m-icon-btn nav__call" href="https://x.com/BuildNesoma" aria-label="Nesoma on X" target="_blank" rel="noopener noreferrer"><span class="x-glyph" aria-hidden="true">𝕏</span></a>
-      <a class="m-btn-2 nav__order" href="https://github.com/buildnesoma" target="_blank" rel="noopener noreferrer"><span class="m-btn-2__label">GitHub</span></a>
+      <div class="ca-wrap">
+        <button class="m-btn-2 ca-toggle" type="button" aria-expanded="false" aria-controls="ca-popover"><span class="m-btn-2__label">CA</span></button>
+        <div id="ca-popover" class="ca-popover" role="region" aria-label="Contract address" hidden>
+          <div class="ca-caption">Contract address</div>
+          <p class="ca-value" id="ca-value">Not added yet</p>
+          <button class="ca-copy" type="button" hidden>Copy address</button>
+          <span class="ca-feedback" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
   </div>
   <div class="menu" id="menu" data-lenis-prevent hidden>
@@ -1449,6 +1475,22 @@ queueMotion(() => {
       .fromTo(photo, { scale: 1.2, xPercent: -6 }, { scale: 1, xPercent: 0, ease: 'none', immediateRender: true }, 0);
   });
 }, { near: document.getElementById('contact') });
+</script>
+<script data-nesoma-contract>
+(() => {
+ const CONTRACT_ADDRESS = "";
+ const button=document.querySelector('.ca-toggle'),popover=document.getElementById('ca-popover'),value=document.getElementById('ca-value'),copy=popover.querySelector('.ca-copy'),feedback=popover.querySelector('.ca-feedback');
+ if(CONTRACT_ADDRESS){value.textContent=CONTRACT_ADDRESS;copy.hidden=false;}
+ function setOpen(open){popover.hidden=!open;button.setAttribute('aria-expanded',String(open));if(!open)feedback.textContent='';}
+ button.addEventListener('click',()=>setOpen(popover.hidden));
+ document.addEventListener('click',e=>{if(!popover.hidden&&!e.target.closest('.ca-wrap'))setOpen(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popover.hidden){setOpen(false);button.focus();}});
+ copy.addEventListener('click',async()=>{
+   if(!CONTRACT_ADDRESS)return;
+   try{await navigator.clipboard.writeText(CONTRACT_ADDRESS);feedback.textContent='Copied';}
+   catch{const range=document.createRange();range.selectNodeContents(value);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);feedback.textContent='Address selected — copy it';}
+ });
+})();
 </script>
 </body>
 </html>
